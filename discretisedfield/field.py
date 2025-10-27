@@ -693,11 +693,39 @@ class Field(_FieldIO):
 
     @property
     def average(self):
-        warnings.warn(
-            "The average property is deprecated. Please use the mean function.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
+        """Field average.
+
+        This property computes the arithmetic mean of the field over the entire
+        volume of the mesh and returns a numpy array containing the mean values.
+        This is equivalent to calling mean() without arguments.
+
+        Returns
+        -------
+        numpy.ndarray
+            Field average array, whose length equals to the field's dimension.
+
+        Examples
+        --------
+        1. Computing the vector field average.
+
+        >>> import discretisedfield as df
+        ...
+        >>> p1 = (0, 0, 0)
+        >>> p2 = (5, 5, 5)
+        >>> cell = (1, 1, 1)
+        >>> mesh = df.Mesh(p1=p1, p2=p2, cell=cell)
+        ...
+        >>> field = df.Field(mesh=mesh, nvdim=3, value=(0, 0, 1))
+        >>> field.average
+        array([0., 0., 1.])
+
+        2. Computing the scalar field average.
+
+        >>> field = df.Field(mesh=mesh, nvdim=1, value=55)
+        >>> field.average
+        array([55.])
+
+        """
         return self.mean()
 
     def __repr__(self):
