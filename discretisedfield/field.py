@@ -879,9 +879,9 @@ class Field(_FieldIO):
         if self.nvdim == 1:
             need_removing = ["div", "curl", "orientation"]
         if self.nvdim == 2:
-            need_removing = ["grad", "curl", "k3d"]
+            pass
         if self.nvdim == 3:
-            need_removing = ["grad"]
+            pass
 
         for attr in need_removing:
             dirlist.remove(attr)
