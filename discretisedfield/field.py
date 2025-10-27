@@ -2670,24 +2670,56 @@ class Field(_FieldIO):
         .. seealso:: :py:func:`~discretisedfield.Mesh.plane`
 
         """
+        # Get the plane mesh
         plane_mesh = self.mesh.plane(*args, n=n, **kwargs)
+    
         if n is not None:
-            value = self
-        else:
-            p_axis = plane_mesh.attributes["planeaxis"]
-            plane_idx = self.mesh.point2index(plane_mesh.region.center)[p_axis]
-            slices = tuple(
-                slice(plane_idx, plane_idx + 1) if i == p_axis else slice(0, axis_len)
-                for i, axis_len in enumerate(self.array.shape)
+            # If resampling is requested, create a new field by sampling
+            return self.__class__(
+                plane_mesh,
+                nvdim=self.nvdim,
+                value=self,
+                vdims=self.vdims,
+                unit=self.unit
             )
-            value = self.array[slices]
-        return self.__class__(
-            plane_mesh,
-            nvdim=self.nvdim,
-            value=value,
-            vdims=self.vdims,
-            unit=self.unit,
-        )
+        else:
+            # Extract the plane from the existing field array
+            # Determine which direction was sliced
+            if args:
+                direction = args[0]
+            elif kwargs:
+                direction = list(kwargs.keys())[0]
+            else:
+                raise ValueError("Must specify a direction or coordinate for plane extraction")
+        
+            # Get the axis index for the direction
+            axis = self.mesh.region._dim2index(direction)
+        
+            # Find the index in the original mesh that corresponds to the plane
+            if args and isinstance(args[0], str):
+                # Center slice
+                index = self.mesh.n[axis] // 2
+            else:
+                # Specific coordinate
+                coord = kwargs[direction]
+                point_3d = list(self.mesh.region.centre)
+                point_3d[axis] = coord
+                index = self.mesh.point2index(point_3d)[axis]
+        
+            # Create the slice for extracting the plane
+            slices = [slice(None)] * 3 + [slice(None)]  # Include nvdim dimension
+            slices[axis] = index
+        
+            # Extract the plane array and add back the singleton dimension
+            plane_array = np.expand_dims(self.array[tuple(slices)], axis=axis)
+        
+            return self.__class__(
+                plane_mesh,
+                nvdim=self.nvdim,
+                value=plane_array,
+                vdims=self.vdims,
+                unit=self.unit
+            )
 
     def resample(self, n):
         """Resample field.
