@@ -2538,12 +2538,6 @@ class Field(_FieldIO):
 
         axis = mesh.region._dim2index(direction)
         if cumulative:
-            tmp_array = self.array / 2
-            left_cells = dfu.assemble_index(slice(None), 3, {axis: slice(None, -1)})
-            right_cells = dfu.assemble_index(slice(None), 3, {axis: slice(1, None)})
-            tmp_array[right_cells] += np.cumsum(self.array, axis=axis)[left_cells]
-            res_array = tmp_array * mesh.cell[axis]
-        else:
             # NOTE reduce dimension n -> n-1:
             # - remove keepdims
             # - replace mesh.plane
@@ -2551,6 +2545,12 @@ class Field(_FieldIO):
             #   - or manually
             res_array = np.sum(self.array, axis=axis, keepdims=True) * mesh.cell[axis]
             mesh = mesh.plane(direction)
+        else:
+            tmp_array = self.array / 2
+            left_cells = dfu.assemble_index(slice(None), 3, {axis: slice(None, -1)})
+            right_cells = dfu.assemble_index(slice(None), 3, {axis: slice(1, None)})
+            tmp_array[right_cells] += np.cumsum(self.array, axis=axis)[left_cells]
+            res_array = tmp_array * mesh.cell[axis]
 
         # NOTE what should this method return for ndim == 0?
         # if mesh.region.ndim == 0:
