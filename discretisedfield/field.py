@@ -1532,8 +1532,8 @@ class Field(_FieldIO):
         return self._apply_operator(other, np.divide, "/")
 
     def __rtruediv__(self, other):
-        # TODO: Fix error messages - wrong order
-        return self._apply_operator(other, lambda x, y: np.divide(y, x), "/")
+        """TODO: Implement this function"""
+        pass
 
     def dot(self, other):
         """Dot product.

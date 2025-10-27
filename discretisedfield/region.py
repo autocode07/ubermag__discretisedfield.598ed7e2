@@ -274,10 +274,27 @@ class Region(_RegionIO):
         self._dims = tuple(dims)
 
     def _dim2index(self, dim):
+        """Convert dimension name to its index.
+    
+        Parameters
+        ----------
+        dim : str
+            Dimension name.
+        
+        Returns
+        -------
+        int
+            Index of the dimension.
+        
+        Raises
+        ------
+        ValueError
+            If dimension name is not found.
+        """
         try:
             return self.dims.index(dim)
         except ValueError:
-            raise ValueError(f"'{dim}' not in region.dims={self.dims}.")
+            raise ValueError(f"Dimension '{dim}' not found in {self.dims}.")
 
     @property
     def units(self):
