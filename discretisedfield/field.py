@@ -1532,8 +1532,76 @@ class Field(_FieldIO):
         return self._apply_operator(other, np.divide, "/")
 
     def __rtruediv__(self, other):
-        # TODO: Fix error messages - wrong order
-        return self._apply_operator(other, lambda x, y: np.divide(y, x), "/")
+        """Reverse binary ``/`` operator.
+
+        This method implements the reverse division operator, which is called when
+        a Field object appears on the right side of a division operation (e.g.,
+        ``other / self``).
+
+        Parameters
+        ----------
+        other : numbers.Real, tuple, list, np.ndarray
+
+            Left operand (numerator).
+
+        Returns
+        -------
+        discretisedfield.Field
+
+            Resulting field.
+
+        Raises
+        ------
+        ValueError, TypeError
+
+            If the operator cannot be applied.
+
+        Example
+        -------
+        1. Divide a scalar by a field.
+
+        >>> import discretisedfield as df
+        >>> import numpy as np
+        ...
+        >>> p1 = (0, 0, 0)
+        >>> p2 = (10, 10, 10)
+        >>> cell = (2, 2, 2)
+        >>> mesh = df.Mesh(p1=p1, p2=p2, cell=cell)
+        ...
+        >>> f = df.Field(mesh, nvdim=1, value=2)
+        >>> res = 10 / f  # calls __rtruediv__
+        >>> res.mean()
+        array([5.])
+
+        """
+        if isinstance(other, numbers.Complex):
+            pass
+        elif isinstance(other, (tuple, list, np.ndarray)):
+            if not (
+                self.array.shape == np.shape(other)
+                or self.nvdim == len(other)
+                or self.nvdim == 1
+            ):
+                raise TypeError(
+                    f"Unsupported operand type(s) for /: {type(other)} with shape"
+                    f" {np.shape(other)} and {type(self)} with"
+                    f" {self.nvdim} vdims."
+                )
+        else:
+            msg = (
+                f"Unsupported operand type(s) for /: {type(other)=} and"
+                f" {type(self)=}."
+            )
+            raise TypeError(msg)
+
+        res_array = np.divide(other, self.array)
+        vdims = self.vdims if self.nvdim == res_array.shape[-1] else None
+        return self.__class__(
+            self.mesh,
+            nvdim=res_array.shape[-1],
+            value=res_array,
+            vdims=vdims,
+        )
 
     def dot(self, other):
         """Dot product.
