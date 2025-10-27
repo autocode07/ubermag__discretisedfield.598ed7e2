@@ -3416,8 +3416,6 @@ class Field(_FieldIO):
 
         if self.nvdim > 1:
             data_array_dims = axes + ["comp"]
-            if self.vdims is not None:
-                data_array_coords["comp"] = self.vdims
             field_array = self.array
         else:
             data_array_dims = axes
