@@ -3086,14 +3086,25 @@ class Field(_FieldIO):
         list) and the unit of a string (empty string if there is no unit).
 
         """
-        mesh_dims = "xyz"
-        key_dims = {
-            dim: hv_key_dim(coords, "m")
-            for dim in mesh_dims
-            if len(coords := getattr(self.mesh.points, dim)) > 1
-        }
+        key_dims = {}
+    
+        # Add spatial dimensions (x, y, z) that have more than one cell
+        spatial_dims = ['x', 'y', 'z']
+        for i, dim in enumerate(spatial_dims):
+            if self.mesh.n[i] > 1:
+                data = getattr(self.mesh.points, dim)
+                unit = self.mesh.region.units[i] if self.mesh.region.units[i] else ""
+                key_dims[dim] = hv_key_dim(data=data, unit=unit)
+    
+        # Add component dimension if field has multiple vector components
         if self.nvdim > 1:
-            key_dims["comp"] = hv_key_dim(self.vdims, "")
+            if self.vdims is not None:
+                data = self.vdims
+            else:
+                data = [f"v{i}" for i in range(self.nvdim)]
+            unit = self.unit if self.unit else ""
+            key_dims['comp'] = hv_key_dim(data=data, unit=unit)
+    
         return key_dims
 
     @property
